@@ -12,6 +12,7 @@ const pages = [
   { slug: "seasons", key: "n_seasons" },
   { slug: "committees", key: "n_com" },
   { slug: "team", key: "n_team" },
+  { slug: "contact", key: "n_contact" },
   { slug: "register", key: "n_reg", mobileOnly: true },
 ] as const;
 

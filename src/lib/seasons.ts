@@ -23,7 +23,13 @@ export const getSeasons = cache(async (): Promise<Season[]> => {
       if (!key.startsWith("season:")) continue;
       try {
         const s = sanitizeSeason(JSON.parse(raw));
-        if (s) map.set(s.slug, s);
+        if (s) {
+          const fallback = map.get(s.slug);
+          if ((!s.images || s.images.length === 0) && fallback?.images?.length) {
+            s.images = fallback.images;
+          }
+          map.set(s.slug, s);
+        }
       } catch {
         /* ignore a broken row, keep the default */
       }
