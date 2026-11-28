@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Dict, Lang } from "@/lib/dictionaries";
 
 const pages = [
@@ -19,6 +19,19 @@ export default function Nav({ lang, dict }: { lang: Lang; dict: Dict }) {
   const [open, setOpen] = useState(false);
   const current = pathname.split("/")[2] ?? "";
   const switchTo = (l: Lang) => pathname.replace(/^\/(en|uz)/, `/${l}`);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   const link = (p: (typeof pages)[number]) => (
     <Link
@@ -57,6 +70,7 @@ export default function Nav({ lang, dict }: { lang: Lang; dict: Dict }) {
             className="burger"
             aria-label="Menu"
             aria-expanded={open}
+            aria-controls="lk"
             onClick={() => setOpen((o) => !o)}
           >
             <span /><span /><span />

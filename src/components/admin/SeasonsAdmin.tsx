@@ -7,6 +7,13 @@ import { focusStyle } from "@/lib/focus";
 
 const blankL = (): L => ({ en: "", uz: "" });
 
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
 const blankSeason = (n: number): Season => ({
   slug: `season-${n}`,
   number: n,
@@ -55,10 +62,12 @@ export default function SeasonsAdmin() {
   async function load(selectSlug?: string) {
     const res = await fetch("/api/admin/seasons", { cache: "no-store" });
     if (res.status === 401) return location.reload();
+    if (!res.ok) throw new Error();
     const data = await res.json();
     setSeasons(data.seasons);
     const pick = data.seasons.find((s: Season) => s.slug === (selectSlug ?? draft?.slug)) ?? data.seasons[0];
     if (pick) open(pick);
+    else setDraft(null);
   }
 
   function open(s: Season) {
@@ -68,6 +77,12 @@ export default function SeasonsAdmin() {
     setMsg("");
     setErr("");
     setConfirmDelete(false);
+    setOpenPicker(null);
+  }
+
+  function selectSeason(s: Season) {
+    if (dirty && !window.confirm("You have unsaved changes. Discard them and switch season?")) return;
+    open(s);
   }
 
   useEffect(() => {
@@ -87,12 +102,28 @@ export default function SeasonsAdmin() {
   }
 
   function startNew() {
+    if (dirty && !window.confirm("You have unsaved changes. Discard them and create a new season?")) return;
     const n = Math.max(0, ...seasons.map((s) => s.number)) + 1;
     setDraft(blankSeason(n));
     setIsNew(true);
     setDirty(true);
     setMsg("");
     setErr("");
+    setConfirmDelete(false);
+    setOpenPicker(null);
+  }
+
+  function discardEdits() {
+    if (isNew) {
+      if (seasons[0]) open(seasons[0]);
+      else {
+        setDraft(null);
+        setDirty(false);
+      }
+      return;
+    }
+    const saved = seasons.find((s) => s.slug === draft?.slug);
+    if (saved) open(saved);
   }
 
   async function save() {
@@ -106,6 +137,7 @@ export default function SeasonsAdmin() {
       body: JSON.stringify(draft),
     }).catch(() => null);
     setBusy(false);
+    if (res?.status === 401) return location.reload();
     if (res?.ok) {
       setMsg("Saved. The public site updates within a minute.");
       setDirty(false);
@@ -117,15 +149,20 @@ export default function SeasonsAdmin() {
   }
 
   async function remove() {
-    if (!draft) return;
+    if (!draft || isNew) return;
     if (!confirmDelete) return setConfirmDelete(true);
     setBusy(true);
+    setErr("");
     const res = await fetch(`/api/admin/seasons?slug=${encodeURIComponent(draft.slug)}`, { method: "DELETE" }).catch(() => null);
     setBusy(false);
+    setConfirmDelete(false);
+    if (res?.status === 401) return location.reload();
     if (res?.ok) {
-      setMsg("Done.");
+      setMsg("Season deleted.");
       await load();
-    } else setErr("Could not do that. Try again.");
+    } else {
+      setErr("Could not delete this season. Try again.");
+    }
   }
 
   async function addPhotos(files: FileList | null, ci?: number) {
@@ -138,6 +175,7 @@ export default function SeasonsAdmin() {
         const form = new FormData();
         form.append("file", blob, "photo.jpg");
         const res = await fetch("/api/admin/upload", { method: "POST", body: form });
+        if (res.status === 401) return location.reload();
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           const why =
@@ -160,7 +198,7 @@ export default function SeasonsAdmin() {
         return;
       }
     }
-    setMsg("Photos added. Press Save to publish them.");
+    setMsg("Photos added. Press Save changes to publish them.");
   }
 
   const num = (v: string) => Number(v) || 0;
@@ -169,35 +207,87 @@ export default function SeasonsAdmin() {
     <main className="wrap adm-main ed">
       <div className="ed-layout">
         <aside className="adm-panel ed-list">
-          <h2>Seasons</h2>
+          <h2>Seasons ({seasons.length})</h2>
           {seasons.map((s) => (
             <button
+              type="button"
               key={s.slug}
               className={`ed-item${draft?.slug === s.slug && !isNew ? " on" : ""}`}
-              onClick={() => open(s)}
+              onClick={() => selectSeason(s)}
             >
-              <b>{s.title.en || s.slug}</b>
-              <span>{s.date.en}</span>
+              <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                <b style={{ color: "var(--ink)", fontSize: 14 }}>{s.title.en || s.slug}</b>
+                {s.upcoming && (
+                  <small style={{ background: "#00B4C6", color: "#0A1428", fontWeight: 800, fontSize: 10, padding: "2px 6px", borderRadius: 999, textTransform: "uppercase" }}>
+                    Upcoming
+                  </small>
+                )}
+              </span>
+              <span>{s.date.en || "No date set"}</span>
             </button>
           ))}
-          <button className="btn ghost" onClick={startNew}>+ New season</button>
+          <button type="button" className="btn ghost" onClick={startNew}>+ New season</button>
         </aside>
 
-        {draft && (
+        {draft ? (
           <div className="ed-form">
             <div className="adm-panel ed-sticky">
-              <div className="adm-row">
-                <button className="btn" onClick={save} disabled={busy || !dirty}>Save changes</button>
-                <button className={`btn ghost${confirmDelete ? " danger" : ""}`} onClick={remove} disabled={busy || isNew}>
-                  {confirmDelete ? "Click again to confirm" : "Discard my edits / delete"}
-                </button>
-                <span className="adm-msg" role="status">{dirty && !msg ? "Unsaved changes" : msg}</span>
+              <div className="adm-row" style={{ justifyContent: "space-between" }}>
+                <div className="adm-row">
+                  <button type="button" className="btn" onClick={save} disabled={busy || !dirty}>
+                    {busy ? "Saving…" : "Save changes"}
+                  </button>
+                  {dirty && (
+                    <button type="button" className="btn ghost" onClick={discardEdits} disabled={busy}>
+                      Discard edits
+                    </button>
+                  )}
+                  <span className="adm-msg" role="status">{dirty && !msg ? "Unsaved changes" : msg}</span>
+                </div>
+
+                {!isNew && (
+                  <div className="adm-row">
+                    {confirmDelete ? (
+                      <>
+                        <button type="button" className="btn danger" onClick={remove} disabled={busy}>
+                          Confirm delete season
+                        </button>
+                        <button type="button" className="btn ghost" onClick={() => setConfirmDelete(false)} disabled={busy}>
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button type="button" className="ed-x" onClick={remove} disabled={busy}>
+                        Delete season
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
-              {err && <div className="err" role="alert">{err}</div>}
+              {err && (
+                <div
+                  className="err"
+                  role="alert"
+                  style={{
+                    background: "#fef2f2",
+                    border: "1px solid #fecaca",
+                    color: "#b91c1c",
+                    borderRadius: 8,
+                    padding: "10px 12px",
+                    fontSize: 13,
+                    fontWeight: 600,
+                  }}
+                >
+                  {err}
+                </div>
+              )}
             </div>
 
             <section className="adm-panel">
-              <h2>Basics</h2>
+              <div>
+                <h2>Basics</h2>
+                <p className="adm-hint">Core metadata, schedule, and summary shown on the season page.</p>
+              </div>
               <div className="ed-row3">
                 <label htmlFor="ed-num"><span>Season number (sets the order)</span>
                   <input id="ed-num" type="number" min={1} value={draft.number} onChange={(e) => edit((d) => { d.number = num(e.target.value); })} />
@@ -217,10 +307,12 @@ export default function SeasonsAdmin() {
             </section>
 
             <section className="adm-panel">
-              <h2>Photos</h2>
-              <p className="adm-hint">Press "Make cover" on any photo to use it as the cover. Photos are shrunk automatically before upload.</p>
+              <div>
+                <h2>Photos ({draft.images?.length ?? 0})</h2>
+                <p className="adm-hint">Press &quot;Make cover&quot; on any photo to use it as the cover. Photos are shrunk automatically before upload.</p>
+              </div>
               <label className="btn ghost ed-file" htmlFor="ed-photos">
-                Add photos
+                + Add photos
                 <input id="ed-photos" type="file" accept="image/*" multiple hidden onChange={(e) => { addPhotos(e.target.files); e.target.value = ""; }} />
               </label>
               <div className="ed-photos">
@@ -231,11 +323,48 @@ export default function SeasonsAdmin() {
                     <input aria-label="Caption in English" placeholder="Caption (EN)" value={im.caption?.en ?? ""} onChange={(e) => edit((d) => { const c = d.images![i]; c.caption = { en: e.target.value, uz: c.caption?.uz ?? "" }; })} />
                     <input aria-label="Caption in Uzbek" placeholder="Caption (UZ)" value={im.caption?.uz ?? ""} onChange={(e) => edit((d) => { const c = d.images![i]; c.caption = { en: c.caption?.en ?? "", uz: e.target.value }; })} />
                     <div className="ed-btns">
-                      {i !== 0 && <button type="button" className="ed-cover" onClick={() => edit((d) => { const [x] = d.images!.splice(i, 1); d.images!.unshift(x); })}>★ Make cover</button>}
+                      {i !== 0 && (
+                        <button
+                          type="button"
+                          className="ed-cover"
+                          onClick={() => {
+                            setOpenPicker(null);
+                            edit((d) => { const [x] = d.images!.splice(i, 1); d.images!.unshift(x); });
+                          }}
+                        >
+                          ★ Make cover
+                        </button>
+                      )}
                       <button type="button" onClick={() => setOpenPicker(openPicker === `s-${i}` ? null : `s-${i}`)}>{openPicker === `s-${i}` ? "Close" : "Adjust crop"}</button>
-                      <button type="button" disabled={i === 0} onClick={() => edit((d) => { const [x] = d.images!.splice(i, 1); d.images!.splice(i - 1, 0, x); })}>← Earlier</button>
-                      <button type="button" disabled={i === (draft.images?.length ?? 0) - 1} onClick={() => edit((d) => { const [x] = d.images!.splice(i, 1); d.images!.splice(i + 1, 0, x); })}>Later →</button>
-                      <button type="button" onClick={() => edit((d) => { d.images!.splice(i, 1); })}>Remove</button>
+                      <button
+                        type="button"
+                        disabled={i === 0}
+                        onClick={() => {
+                          setOpenPicker(null);
+                          edit((d) => { const [x] = d.images!.splice(i, 1); d.images!.splice(i - 1, 0, x); });
+                        }}
+                      >
+                        ← Earlier
+                      </button>
+                      <button
+                        type="button"
+                        disabled={i === (draft.images?.length ?? 0) - 1}
+                        onClick={() => {
+                          setOpenPicker(null);
+                          edit((d) => { const [x] = d.images!.splice(i, 1); d.images!.splice(i + 1, 0, x); });
+                        }}
+                      >
+                        Later →
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenPicker(null);
+                          edit((d) => { d.images!.splice(i, 1); });
+                        }}
+                      >
+                        Remove
+                      </button>
                     </div>
                     {openPicker === `s-${i}` && (
                       <FocusPicker
@@ -251,7 +380,7 @@ export default function SeasonsAdmin() {
             </section>
 
             <section className="adm-panel">
-              <h2>Fees</h2>
+              <h2>Fees ({draft.fees.length})</h2>
               {draft.fees.map((f, i) => (
                 <div className="ed-item-row" key={i}>
                   <Pair label="Name" value={f.label} onChange={(v) => edit((d) => { d.fees[i].label = v; })} />
@@ -271,7 +400,7 @@ export default function SeasonsAdmin() {
             </section>
 
             <section className="adm-panel">
-              <h2>Key dates</h2>
+              <h2>Key dates ({draft.keyDates?.length ?? 0})</h2>
               {(draft.keyDates ?? []).map((k, i) => (
                 <div className="ed-item-row" key={i}>
                   <Pair label="What" value={k.label} onChange={(v) => edit((d) => { d.keyDates![i].label = v; })} />
@@ -283,7 +412,7 @@ export default function SeasonsAdmin() {
             </section>
 
             <section className="adm-panel">
-              <h2>What was included</h2>
+              <h2>What was included ({draft.perks.length})</h2>
               {draft.perks.map((p, i) => (
                 <div className="ed-item-row" key={i}>
                   <Pair label="Item" multiline value={p} onChange={(v) => edit((d) => { d.perks[i] = v; })} />
@@ -294,10 +423,34 @@ export default function SeasonsAdmin() {
             </section>
 
             <section className="adm-panel">
-              <h2>Committees</h2>
+              <div>
+                <h2>Committees ({draft.committees.length})</h2>
+                <p className="adm-hint">Add committees, agendas, chairs, and committee photos for this season.</p>
+              </div>
               {draft.committees.map((c: Committee, i: number) => (
-                <div className="ed-item-row ed-committee" key={c.slug + i}>
-                  <b>Committee {i + 1}</b>
+                <div className="ed-item-row ed-committee" key={c.slug || i}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                    <b>Committee {i + 1}{c.body.en ? `: ${c.body.en}` : ""}</b>
+                    <button
+                      type="button"
+                      className="ed-x"
+                      onClick={() => {
+                        setOpenPicker(null);
+                        edit((d) => { d.committees.splice(i, 1); });
+                      }}
+                    >
+                      Remove committee
+                    </button>
+                  </div>
+                  <label htmlFor={`c-slug-${i}`}>
+                    <span>URL slug (e.g. un-security-council)</span>
+                    <input
+                      id={`c-slug-${i}`}
+                      value={c.slug}
+                      placeholder={slugify(c.body.en) || "committee-slug"}
+                      onChange={(e) => edit((d) => { d.committees[i].slug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"); })}
+                    />
+                  </label>
                   <Pair label="Name (e.g. Security Council)" value={c.body} onChange={(v) => edit((d) => { d.committees[i].body = v; })} />
                   <Pair label="Agenda / topic" multiline value={c.agenda} onChange={(v) => edit((d) => { d.committees[i].agenda = v; })} />
                   <Pair label="About this committee" multiline value={c.about} onChange={(v) => edit((d) => { d.committees[i].about = v; })} />
@@ -305,7 +458,7 @@ export default function SeasonsAdmin() {
                   <div>
                     <div className="ed-label">Chairs</div>
                     {(c.chairs ?? []).map((ch: Chair, j: number) => (
-                      <div className="ed-inline" key={j}>
+                      <div className="ed-inline" key={j} style={{ marginTop: 6 }}>
                         <select aria-label="Role" value={ch.role} onChange={(e) => edit((d) => { d.committees[i].chairs![j].role = e.target.value as Chair["role"]; })}>
                           <option value="head">Head Chair</option>
                           <option value="co">Co-Chair</option>
@@ -314,17 +467,25 @@ export default function SeasonsAdmin() {
                         <button type="button" className="ed-x" onClick={() => edit((d) => { d.committees[i].chairs!.splice(j, 1); })}>Remove</button>
                       </div>
                     ))}
-                    <button type="button" className="btn ghost" onClick={() => edit((d) => { (d.committees[i].chairs ??= []).push({ role: "head", name: "" }); })}>+ Add chair</button>
+                    <button type="button" className="btn ghost" style={{ marginTop: 8 }} onClick={() => edit((d) => { (d.committees[i].chairs ??= []).push({ role: "head", name: "" }); })}>+ Add chair</button>
                   </div>
                   <div>
                     <div className="ed-label">Photos of this committee</div>
-                    <div className="ed-cphotos">
+                    <div className="ed-cphotos" style={{ marginTop: 6 }}>
                       {(c.images ?? []).map((im, k) => (
                         <div className="ed-cphoto" key={im.url + k}>
                           <div className="zoomclip"><img src={im.url} alt="" style={focusStyle(im.focus)} /></div>
                           <div className="ed-btns">
                             <button type="button" onClick={() => setOpenPicker(openPicker === `c-${i}-${k}` ? null : `c-${i}-${k}`)}>{openPicker === `c-${i}-${k}` ? "Close" : "Crop"}</button>
-                            <button type="button" onClick={() => edit((d) => { d.committees[i].images!.splice(k, 1); })}>Remove</button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenPicker(null);
+                                edit((d) => { d.committees[i].images!.splice(k, 1); });
+                              }}
+                            >
+                              Remove
+                            </button>
                           </div>
                         </div>
                       ))}
@@ -340,7 +501,6 @@ export default function SeasonsAdmin() {
                     ))}
                     <input type="file" accept="image/*" multiple onChange={(e) => { addPhotos(e.target.files, i); e.target.value = ""; }} />
                   </div>
-                  <button type="button" className="ed-x" onClick={() => edit((d) => { d.committees.splice(i, 1); })}>Remove committee</button>
                 </div>
               ))}
               <button
@@ -351,6 +511,10 @@ export default function SeasonsAdmin() {
                 + Add committee
               </button>
             </section>
+          </div>
+        ) : (
+          <div className="adm-panel">
+            <p className="adm-hint">Select a season or click &quot;+ New season&quot; to get started.</p>
           </div>
         )}
       </div>

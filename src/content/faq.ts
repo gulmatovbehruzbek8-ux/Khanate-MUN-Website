@@ -19,8 +19,8 @@ export const faq: { q: L; a: L }[] = [
   {
     q: { en: "Which committees are there?", uz: "Qanday qo'mitalar bor?" },
     a: {
-      en: "Past seasons had the General Assembly, the Security Council and ECOSOC. Season 2 also had a General Assembly committee working in Uzbek. Topics are announced each season; see the Committees page.",
-      uz: "Oldingi mavsumlarda Bosh Assambleya, Xavfsizlik Kengashi va ECOSOC bo'lgan. 2-mavsumda o'zbek tilida ishlaydigan Bosh Assambleya qo'mitasi ham bor edi. Mavzular har mavsumda e'lon qilinadi; Qo'mitalar sahifasiga qarang.",
+      en: "Past seasons have featured the General Assembly, the Security Council, ECOSOC, a General Assembly committee in Uzbek (Season 2), and UNCSW (Season 3). Topics are announced each season; see the Committees page.",
+      uz: "Oldingi mavsumlarda Bosh Assambleya, Xavfsizlik Kengashi, ECOSOC, o'zbek tilidagi Bosh Assambleya qo'mitasi (2-mavsum) va UNCSW (3-mavsum) bo'lgan. Mavzular har mavsumda e'lon qilinadi; Qo'mitalar sahifasiga qarang.",
     },
   },
   {
@@ -47,15 +47,15 @@ export const faq: { q: L; a: L }[] = [
   {
     q: { en: "Is accommodation available for out-of-town delegates?", uz: "Boshqa shahardan kelganlar uchun turar joy bormi?" },
     a: {
-      en: "In Season 2, out-of-town delegates could stay free of charge at Khiva Presidential School. Check our Telegram channel for the terms of each season.",
-      uz: "2-mavsumda boshqa shahardan kelgan delegatlar Xiva Prezident maktabida bepul turishi mumkin edi. Har bir mavsum shartlari uchun Telegram kanalimizni kuzating.",
+      en: "In Seasons 2 and 3, out-of-town delegates and chairs could stay free of charge at Khiva Presidential School. Check our Telegram channel for the terms of each season.",
+      uz: "2- va 3-mavsumlarda boshqa shahardan kelgan delegatlar va raislar Xiva Prezident maktabida bepul turishi mumkin edi. Har bir mavsum shartlari uchun Telegram kanalimizni kuzating.",
     },
   },
   {
     q: { en: "Is there anything besides the debates?", uz: "Munozaralardan tashqari nima bor?" },
     a: {
-      en: "Yes. After the Season 2 sessions there was a one-hour guided tour of Itchan Qala, Khiva's old city.",
-      uz: "Ha. 2-mavsum sessiyalaridan keyin Xivaning qadimiy shahri Ichan Qal'a bo'ylab bir soatlik ekskursiya bo'ldi.",
+      en: "Yes. After the conference sessions there is our traditional sunset walk and guided tour through Itchan Qala, Khiva's old city.",
+      uz: "Ha. Konferensiya sessiyalaridan keyin Xivaning qadimiy shahri Ichan Qal'a bo'ylab an'anaviy quyosh botishi sayri va ekskursiya bo'ladi.",
     },
   },
   {

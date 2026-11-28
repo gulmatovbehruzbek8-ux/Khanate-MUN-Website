@@ -47,8 +47,79 @@ const ECOSOC: L = {
   en: "The Economic and Social Council coordinates the UN's work on economic, social and environmental issues such as development, health and technology.",
   uz: "Iqtisodiy va Ijtimoiy Kengash BMTning iqtisodiy, ijtimoiy va ekologik masalalar — rivojlanish, sog'liqni saqlash va texnologiya — bo'yicha ishini muvofiqlashtiradi.",
 };
+const UNCSW: L = {
+  en: "The United Nations Commission on the Status of Women is the principal global intergovernmental body exclusively dedicated to the promotion of gender equality and the empowerment of women.",
+  uz: "BMT Ayollar holati bo'yicha komissiyasi (UNCSW) gender tengligi va ayollarning huquq hamda imkoniyatlarini kengaytirishga bag'ishlangan asosiy global hukumatlararo organdir.",
+};
 
 export const defaultSeasons: Season[] = [
+  {
+    slug: "season-3",
+    number: 3,
+    title: { en: "Season 3", uz: "3-mavsum" },
+    date: { en: "31 October 2026", uz: "2026-yil 31-oktabr" },
+    venue: {
+      en: "Khiva Presidential School, Amir Temur Street, Khiva",
+      uz: "Xiva Prezident maktabi, Amir Temur ko'chasi, Xiva",
+    },
+    summary: {
+      en: "Season 3 (KhanateMUN × Veltera Youth Community) brought delegates together at Khiva Presidential School across three committees: General Assembly on AI governance, Security Council on international terrorism, and UNCSW on women's economic empowerment — closing with our traditional sunset walk through Itchan Qala.",
+      uz: "3-mavsum (KhanateMUN × Veltera Youth Community) Xiva Prezident maktabida uchta qo'mita bilan o'tdi: sun'iy intellekt boshqaruvi bo'yicha Bosh Assambleya, xalqaro terrorizmga qarshi kurash bo'yicha Xavfsizlik Kengashi va ayollarning iqtisodiy imkoniyatlari bo'yicha UNCSW — va an'anaviy Ichan Qal'a bo'ylab quyosh botishi sayri bilan yakunlandi.",
+    },
+    fees: [
+      { label: { en: "Delegate", uz: "Delegat" }, uzs: 90000 },
+    ],
+    keyDates: [
+      { label: { en: "Original application deadline", uz: "Arizalarning dastlabki muddati" }, date: { en: "11 October", uz: "11-oktabr" } },
+      { label: { en: "Deadline extended to", uz: "Muddat uzaytirildi" }, date: { en: "16 October", uz: "16-oktabr" } },
+      { label: { en: "Conference day", uz: "Konferensiya kuni" }, date: { en: "31 October", uz: "31-oktabr" } },
+    ],
+    perks: [
+      { en: "Held in partnership with Veltera Youth Community", uz: "Veltera Youth Community hamkorligida o'tkazildi" },
+      { en: "Full conference access and meals included", uz: "Konferensiyada to'liq ishtirok va tushlik/taomlar kiritilgan" },
+      { en: "Free accommodation for delegates and chairs coming from outside Khorezm", uz: "Xorazmdan tashqaridan kelgan delegatlar va raislar uchun bepul turar joy" },
+      { en: "Traditional sunset walk through Itchan Qala after the conference", uz: "Konferensiyadan keyin Ichan Qal'a bo'ylab an'anaviy quyosh botishi sayri" },
+      { en: "Referral system: 10 000 UZS back per referral, up to 2 referrals (max 20 000 UZS)", uz: "Referal tizimi: har bir taklif uchun 10 000 so'm qaytadi, 2 tagacha (maks. 20 000 so'm)" },
+    ],
+    committees: [
+      {
+        slug: "s3-ga",
+        body: { en: "General Assembly", uz: "Bosh Assambleya" },
+        agenda: {
+          en: "Establishing Global Rules for the Responsible Development and Use of Artificial Intelligence",
+          uz: "Sun'iy intellektni mas'uliyatli rivojlantirish va undan foydalanish bo'yicha global qoidalarni belgilash",
+        },
+        about: GA,
+        chairs: [
+          { role: "head", name: "Xudayberganova Ma'mura" },
+          { role: "co", name: "Shukurlayev Samadjon" },
+        ],
+      },
+      {
+        slug: "s3-sc",
+        body: { en: "Security Council", uz: "Xavfsizlik Kengashi" },
+        agenda: {
+          en: "Countering the Evolving Threat of International Terrorism and Its Impact on Global Peace and Security",
+          uz: "Xalqaro terrorizmning o'sib borayotgan tahdidiga qarshi kurashish va uning global tinchlik hamda xavfsizlikka ta'siri",
+        },
+        about: SC,
+      },
+      {
+        slug: "s3-uncsw",
+        body: { en: "UNCSW", uz: "UNCSW" },
+        agenda: {
+          en: "Advancing Women's Economic Empowerment and Equal Access to Employment in Developing Countries",
+          uz: "Rivojlanayotgan mamlakatlarda ayollarning iqtisodiy imkoniyatlarini kengaytirish va bandlikka teng kirishni ta'minlash",
+        },
+        about: UNCSW,
+        chairs: [
+          { role: "head", name: "Djananova Marjona" },
+          { role: "co", name: "Norov Parviz" },
+        ],
+      },
+    ],
+    upcoming: false,
+  },
   {
     slug: "season-2",
     number: 2,
@@ -59,9 +130,10 @@ export const defaultSeasons: Season[] = [
       uz: "Xiva Prezident maktabi, Amir Temur ko'chasi, Xiva",
     },
     summary: {
-      en: "Season 2 came back reimagined: four committees, a guided tour of Itchan Qala after the sessions free accommodation for out-of-town delegates and a referral programme.",
-      uz: "2-mavsum yangicha qaytdi: to'rtta qo'mita, sessiyalardan keyin Ichan Qal'a bo'ylab ekskursiya boshqa shahardan kelgan delegatlar uchun bepul turar joy va referal dasturi.",
+      en: "Season 2 came back reimagined: four committees, a guided tour of Itchan Qala after the sessions, free accommodation for out-of-town delegates, and a referral programme.",
+      uz: "2-mavsum yangicha qaytdi: to'rtta qo'mita, sessiyalardan keyin Ichan Qal'a bo'ylab ekskursiya, boshqa shahardan kelgan delegatlar uchun bepul turar joy va referal dasturi.",
     },
+    upcoming: false,
     fees: [
       { label: { en: "Delegate", uz: "Delegat" }, uzs: 85000 },
       { label: { en: "Observer", uz: "Kuzatuvchi" }, uzs: 20000 },

@@ -27,6 +27,7 @@ export default function AdminApp({ sheetUrl }: { sheetUrl: string | null }) {
   const [start, setStart] = useState("");
   const [open, setOpen] = useState(false);
   const [feeDel, setFeeDel] = useState("");
+  const [savingSettings, setSavingSettings] = useState(false);
   const [saveMsg, setSaveMsg] = useState("");
   const [confirmRow, setConfirmRow] = useState<number | null>(null);
   const [confirmAll, setConfirmAll] = useState(false);
@@ -54,8 +55,15 @@ export default function AdminApp({ sheetUrl }: { sheetUrl: string | null }) {
   useEffect(() => {
     load();
     fetch("/api/admin/settings", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((s: Settings) => {
+      .then((r) => {
+        if (r.status === 401) {
+          location.reload();
+          return null;
+        }
+        return r.ok ? r.json() : null;
+      })
+      .then((s: Settings | null) => {
+        if (!s) return;
         setSettings(s);
         setStart(toInput(s.nextSeasonStart));
         setOpen(s.registrationOpen);
@@ -66,12 +74,14 @@ export default function AdminApp({ sheetUrl }: { sheetUrl: string | null }) {
 
   async function changeStatus(row: number, status: string) {
     const before = rows;
+    setError("");
     setRows((rs) => rs.map((r) => (r.row === row ? { ...r, status } : r)));
     const res = await fetch("/api/admin/registrations", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ row, status }),
     }).catch(() => null);
+    if (res?.status === 401) return location.reload();
     if (!res?.ok) {
       setRows(before);
       setError("Could not save that status change.");
@@ -89,6 +99,7 @@ export default function AdminApp({ sheetUrl }: { sheetUrl: string | null }) {
     setBusy(false);
     setConfirmRow(null);
     setConfirmAll(false);
+    if (res?.status === 401) return location.reload();
     if (res?.status === 409) setError("That list was out of date, so nothing was deleted. Refreshed.");
     else if (!res?.ok) {
       const j = await res?.json().catch(() => ({}));
@@ -98,15 +109,20 @@ export default function AdminApp({ sheetUrl }: { sheetUrl: string | null }) {
   }
 
   async function saveSettings() {
+    setSavingSettings(true);
     setSaveMsg("Saving…");
+    const nextSeasonStart = fromInput(start) || null;
+    const feeDelegate = Number(feeDel) || 0;
     const res = await fetch("/api/admin/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nextSeasonStart: fromInput(start), registrationOpen: open, feeDelegate: Number(feeDel) }),
+      body: JSON.stringify({ nextSeasonStart: nextSeasonStart ?? "", registrationOpen: open, feeDelegate }),
     }).catch(() => null);
+    setSavingSettings(false);
+    if (res?.status === 401) return location.reload();
     if (res?.ok) {
       setSaveMsg("Saved. The public site updates within a minute.");
-      setSettings({ nextSeasonStart: fromInput(start) || null, registrationOpen: open, feeDelegate: Number(feeDel) });
+      setSettings({ nextSeasonStart, registrationOpen: open, feeDelegate });
     } else {
       setSaveMsg("Could not save. Try again.");
     }
@@ -114,6 +130,14 @@ export default function AdminApp({ sheetUrl }: { sheetUrl: string | null }) {
 
   const committees = useMemo(() => [...new Set(rows.map((r) => r.committee).filter(Boolean))], [rows]);
   const tickets = useMemo(() => [...new Set(rows.map((r) => r.ticket).filter(Boolean))], [rows]);
+  const hasFilters = Boolean(q.trim() || fStatus || fTicket || fCommittee);
+
+  function resetFilters() {
+    setQ("");
+    setFStatus("");
+    setFTicket("");
+    setFCommittee("");
+  }
 
   const shown = useMemo(() => {
     const needle = q.trim().toLowerCase();
@@ -164,7 +188,23 @@ export default function AdminApp({ sheetUrl }: { sheetUrl: string | null }) {
             Local test data: Google Sheets is not connected, so registrations are stored in a file on this computer.
           </div>
         )}
-        {error && <div className="err" role="alert">{error}</div>}
+        {error && (
+          <div
+            className="err"
+            role="alert"
+            style={{
+              background: "#fef2f2",
+              border: "1px solid #fecaca",
+              color: "#b91c1c",
+              borderRadius: 10,
+              padding: "12px 16px",
+              fontSize: 14,
+              fontWeight: 600,
+            }}
+          >
+            {error}
+          </div>
+        )}
 
         <div className="adm-stats">
           <Stat label="Registrations" value={stats.total} />
@@ -186,14 +226,16 @@ export default function AdminApp({ sheetUrl }: { sheetUrl: string | null }) {
               <span>Next season starts (Tashkent time)</span>
               <input id="ns" type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} />
             </label>
-            <p className="adm-hint">Leave the date empty to show "Date coming soon" instead of the countdown.</p>
+            <p className="adm-hint">Leave the date empty to show &quot;Date coming soon&quot; instead of the countdown.</p>
             <label htmlFor="fd">
               <span>Delegate price (UZS)</span>
               <input id="fd" type="number" min="0" step="1000" value={feeDel} onChange={(e) => setFeeDel(e.target.value)} />
             </label>
             <p className="adm-hint">These prices appear on the registration page and form, and are saved with each registration.</p>
             <div className="adm-row">
-              <button className="btn" onClick={saveSettings} disabled={!settings}>Save settings</button>
+              <button className="btn" onClick={saveSettings} disabled={!settings || savingSettings}>
+                {savingSettings ? "Saving…" : "Save settings"}
+              </button>
               <span className="adm-msg" role="status">{saveMsg}</span>
             </div>
           </section>
@@ -205,7 +247,6 @@ export default function AdminApp({ sheetUrl }: { sheetUrl: string | null }) {
               <List title="By committee" items={byCommittee} />
             </div>
           </section>
-
         </div>
 
         <section className="adm-panel">
@@ -233,7 +274,9 @@ export default function AdminApp({ sheetUrl }: { sheetUrl: string | null }) {
 
         <section className="adm-panel">
           <div className="adm-tools">
-            <h2>Registrations ({shown.length})</h2>
+            <h2>
+              Registrations ({hasFilters ? `${shown.length} of ${rows.length}` : shown.length})
+            </h2>
             <input aria-label="Search" placeholder="Search name, school, Telegram…" value={q} onChange={(e) => setQ(e.target.value)} />
             <select aria-label="Status" value={fStatus} onChange={(e) => setFStatus(e.target.value)}>
               <option value="">All statuses</option>
@@ -247,22 +290,49 @@ export default function AdminApp({ sheetUrl }: { sheetUrl: string | null }) {
               <option value="">All committees</option>
               {committees.map((s) => <option key={s}>{s}</option>)}
             </select>
-            <button className="btn ghost" onClick={load} disabled={loading}>{loading ? "Loading…" : "Refresh"}</button>
-            <a className="btn" href="/api/admin/export">Export CSV</a>
+            {hasFilters && (
+              <button type="button" className="btn ghost" onClick={resetFilters}>
+                Clear filters
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={load}
+              disabled={loading}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
+              {loading ? "Loading…" : "Refresh"}
+            </button>
+            <a
+              className="btn"
+              href="/api/admin/export"
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Export CSV
+            </a>
             {rows.length > 0 &&
               (confirmAll ? (
                 <>
-                  <button className="btn danger" onClick={() => remove({ all: true })} disabled={busy}>
+                  <button type="button" className="btn danger" onClick={() => remove({ all: true })} disabled={busy}>
                     {busy ? "Deleting…" : `Yes, delete all ${rows.length}`}
                   </button>
-                  <button className="btn ghost" onClick={() => setConfirmAll(false)} disabled={busy}>Cancel</button>
+                  <button type="button" className="btn ghost" onClick={() => setConfirmAll(false)} disabled={busy}>Cancel</button>
                 </>
               ) : (
-                <button className="btn ghost" onClick={() => setConfirmAll(true)}>Delete all</button>
+                <button type="button" className="btn ghost" onClick={() => setConfirmAll(true)}>Delete all</button>
               ))}
           </div>
 
-          {error && <div className="err" role="alert" style={{ padding: "8px 0" }}>{error}</div>}
           <div className="adm-scroll">
             <table className="adm-table">
               <thead>
@@ -272,42 +342,61 @@ export default function AdminApp({ sheetUrl }: { sheetUrl: string | null }) {
                 </tr>
               </thead>
               <tbody>
-                {shown.map((r) => (
-                  <tr key={r.row}>
-                    <td className="nowrap">{r.time}</td>
-                    <td><b>{r.name}</b></td>
-                    <td>{r.school}</td>
-                    <td><a href={`https://t.me/${r.telegram.replace(/^@/, "")}`} target="_blank" rel="noreferrer">{r.telegram}</a></td>
-                    <td>{r.ticket}</td>
-                    <td className="nowrap">{fmt(r.fee)}</td>
-                    <td>{r.committee}</td>
-                    <td className="nowrap">{r.referral}</td>
-                    <td className="nowrap">{r.code}</td>
-                    <td>
-                      <select
-                        className={`adm-status s-${r.status.toLowerCase()}`}
-                        aria-label={`Status for ${r.name}`}
-                        value={r.status}
-                        onChange={(e) => changeStatus(r.row, e.target.value)}
-                      >
-                        {STATUSES.map((s) => <option key={s}>{s}</option>)}
-                      </select>
-                    </td>
-                    <td className="nowrap">
-                      {confirmRow === r.row ? (
-                        <>
-                          <button className="btn danger" disabled={busy} onClick={() => remove({ row: r.row, time: r.time, telegram: r.telegram })}>Delete?</button>{" "}
-                          <button className="btn ghost" onClick={() => setConfirmRow(null)}>No</button>
-                        </>
-                      ) : (
-                        <button className="btn ghost" aria-label={`Delete ${r.name}`} onClick={() => setConfirmRow(r.row)}>Delete</button>
-                      )}
+                {loading && rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={11} style={{ padding: 24, textAlign: "center", color: "var(--mute)" }}>
+                      Loading registrations…
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  shown.map((r) => (
+                    <tr key={r.row}>
+                      <td className="nowrap">{r.time}</td>
+                      <td><b>{r.name}</b></td>
+                      <td>{r.school}</td>
+                      <td><a href={`https://t.me/${r.telegram.replace(/^@/, "")}`} target="_blank" rel="noreferrer">{r.telegram}</a></td>
+                      <td>{r.ticket}</td>
+                      <td className="nowrap">{fmt(r.fee)}</td>
+                      <td>{r.committee}</td>
+                      <td className="nowrap">{r.referral}</td>
+                      <td className="nowrap">{r.code}</td>
+                      <td>
+                        <select
+                          className={`adm-status s-${r.status.toLowerCase()}`}
+                          aria-label={`Status for ${r.name}`}
+                          value={r.status}
+                          onChange={(e) => changeStatus(r.row, e.target.value)}
+                        >
+                          {STATUSES.map((s) => <option key={s}>{s}</option>)}
+                        </select>
+                      </td>
+                      <td className="nowrap">
+                        {confirmRow === r.row ? (
+                          <>
+                            <button type="button" className="btn danger" disabled={busy} onClick={() => remove({ row: r.row, time: r.time, telegram: r.telegram })}>Delete?</button>{" "}
+                            <button type="button" className="btn ghost" onClick={() => setConfirmRow(null)}>No</button>
+                          </>
+                        ) : (
+                          <button type="button" className="btn ghost" aria-label={`Delete ${r.name}`} onClick={() => setConfirmRow(r.row)}>Delete</button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
-            {!loading && shown.length === 0 && <p className="adm-hint" style={{ padding: 16 }}>No registrations match.</p>}
+            {!loading && shown.length === 0 && (
+              <div style={{ padding: 20, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                <p className="adm-hint">
+                  {rows.length === 0 ? "No registrations have been submitted yet." : "No registrations match the current filters."}
+                </p>
+                {hasFilters && (
+                  <button type="button" className="btn ghost" onClick={resetFilters}>
+                    Reset filters
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </section>
       </main>

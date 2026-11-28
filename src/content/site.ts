@@ -14,9 +14,9 @@ export const site = {
 
   // Facts about the most recent conference, shown on the About page.
   lastSeason: {
-    dateLabel: "22 · 03 · 2026",
+    dateLabel: "31 · 10 · 2026",
     city: "Khiva",
-    committeeCount: 4,
+    committeeCount: 3,
   },
 
   social: {
@@ -25,15 +25,14 @@ export const site = {
   },
 
   fees: [
-    { key: "delegate_meal", uzs: 85000 },
+    { key: "delegate_meal", uzs: 90000 },
   ] as const,
 
   // title/desc are keys in the dictionaries.
   committees: [
     { body: "General Assembly", title: "c1", desc: "c1d" },
     { body: "Security Council", title: "c2", desc: "c2d" },
-    { body: "ECOSOC", title: "c3", desc: "c3d" },
-    { body: "GA · Uzbek Committee", title: "c4", desc: "c4d" },
+    { body: "UNCSW", title: "c3", desc: "c3d" },
   ] as const,
 
   // Team, in the order shown in the team chat. Add photos by putting them in /public/team and setting `photo`.
