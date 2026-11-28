@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Space_Grotesk } from "next/font/google";
 import "@fontsource/plus-jakarta-sans/400.css";
 import "@fontsource/plus-jakarta-sans/500.css";
 import "@fontsource/plus-jakarta-sans/600.css";
@@ -11,6 +12,12 @@ import Motion from "@/components/Motion";
 import { langs } from "@/lib/dictionaries";
 import { getDict, getLang } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/seo";
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-display",
+});
 
 export const generateStaticParams = () => langs.map((lang) => ({ lang }));
 
@@ -43,7 +50,7 @@ export default async function LangLayout({
   const lang = await getLang(params);
   const dict = getDict(lang);
   return (
-    <html lang={lang}>
+    <html lang={lang} className={spaceGrotesk.variable}>
       <body>
         <Nav lang={lang} dict={dict} />
         {children}
