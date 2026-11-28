@@ -9,10 +9,23 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const lang = await getLang(params);
   const d = getDict(lang);
+  const title = `${d.n_com} · KhanateMUN`;
   return {
     title: d.n_com,
     description: d.c_p,
     alternates: getAlternates(lang, "/committees"),
+    openGraph: {
+      title,
+      description: d.c_p,
+      url: `/${lang}/committees`,
+      images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "KhanateMUN, Model United Nations, Khiva" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: d.c_p,
+      images: ["/og.jpg"],
+    },
   };
 }
 

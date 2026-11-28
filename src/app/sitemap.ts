@@ -3,7 +3,7 @@ import { langs } from "@/lib/dictionaries";
 import { getSeasons } from "@/lib/seasons";
 import { SITE_URL } from "@/lib/seo";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE_URL;
@@ -16,7 +16,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const lang of langs) {
       entries.push({
         url: `${base}/${lang}${p}`,
-        lastModified: new Date(),
         changeFrequency: p === "" ? "daily" : "weekly",
         priority: p === "" ? 1.0 : 0.8,
         alternates: {
@@ -34,7 +33,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const lang of langs) {
       entries.push({
         url: `${base}/${lang}/seasons/${s.slug}`,
-        lastModified: new Date(),
         changeFrequency: "monthly",
         priority: 0.7,
         alternates: {
@@ -51,7 +49,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       for (const lang of langs) {
         entries.push({
           url: `${base}/${lang}/committees/${c.slug}`,
-          lastModified: new Date(),
           changeFrequency: "monthly",
           priority: 0.7,
           alternates: {

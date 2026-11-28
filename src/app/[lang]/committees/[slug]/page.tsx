@@ -8,18 +8,32 @@ import Gallery from "@/components/Gallery";
 
 type P = { params: Promise<{ lang: string; slug: string }> };
 
-// Seasons and committees are added from the admin panel, so render on demand (data is cached ~60 s inside getSeasons).
-export const dynamic = "force-dynamic";
+// Seasons and committees are added from the admin panel; cached with ISR (and revalidated on admin save).
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
   const lang = await getLang(params);
   const found = await findCommittee(slug);
   if (!found) return { title: "Not found" };
+  const title = `${found.committee.body[lang]} · ${found.season.title[lang]}`;
+  const description = found.committee.agenda[lang] || found.committee.about[lang];
   return {
-    title: `${found.committee.body[lang]} · ${found.season.title[lang]}`,
-    description: found.committee.agenda[lang] || found.committee.about[lang],
+    title,
+    description,
     alternates: getAlternates(lang, `/committees/${slug}`),
+    openGraph: {
+      title: `${title} · KhanateMUN`,
+      description,
+      url: `/${lang}/committees/${slug}`,
+      images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "KhanateMUN, Model United Nations, Khiva" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} · KhanateMUN`,
+      description,
+      images: ["/og.jpg"],
+    },
   };
 }
 

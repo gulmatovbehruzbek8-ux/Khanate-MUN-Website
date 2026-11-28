@@ -8,18 +8,32 @@ import Gallery, { CoverImage } from "@/components/Gallery";
 
 type P = { params: Promise<{ lang: string; slug: string }> };
 
-// Seasons and committees are added from the admin panel, so render on demand (data is cached ~60 s inside getSeasons).
-export const dynamic = "force-dynamic";
+// Seasons and committees are added from the admin panel; cached with ISR (and revalidated on admin save).
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
   const lang = await getLang(params);
   const s = await getSeason(slug);
   if (!s) return { title: "Not found" };
+  const title = `${s.title[lang]} · ${s.date[lang]}`;
+  const description = s.summary[lang];
   return {
-    title: `${s.title[lang]} · ${s.date[lang]}`,
-    description: s.summary[lang],
+    title,
+    description,
     alternates: getAlternates(lang, `/seasons/${slug}`),
+    openGraph: {
+      title: `${title} · KhanateMUN`,
+      description,
+      url: `/${lang}/seasons/${slug}`,
+      images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "KhanateMUN, Model United Nations, Khiva" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} · KhanateMUN`,
+      description,
+      images: ["/og.jpg"],
+    },
   };
 }
 
@@ -34,7 +48,7 @@ export default async function SeasonPage({ params }: P) {
   return (
     <section className="inner">
       <div className="wrap">
-        <Link className="crumb" href={`/${lang}/about`}>← {d.all_seasons}</Link>
+        <Link className="crumb" href={`/${lang}/seasons`}>← {d.all_seasons}</Link>
         <div className="head" style={{ marginTop: 22 }}>
           {s.upcoming && <div className="next-tag">{d.soon_l}</div>}
           <div className="eyebrow">{s.date[lang]}</div>
