@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Dict, Lang } from "@/lib/dictionaries";
-import { site } from "@/content/site";
 
 const pages = [
   { slug: "", key: "n_home" },
@@ -58,33 +57,6 @@ export default function Nav({ lang, dict }: { lang: Lang; dict: Dict }) {
           <span className="mobonly">{pages.filter((p) => "mobileOnly" in p).map(link)}</span>
         </div>
         <div className="navr">
-          <div className="nav-social">
-            <a
-              href={site.social.telegram}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Telegram"
-              title="Telegram · @KhanateMUN_Official"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m22 2-7 20-4-9-9-4Z" />
-                <path d="M22 2 11 13" />
-              </svg>
-            </a>
-            <a
-              href={site.social.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-              title="Instagram · @khanatemun_official"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-              </svg>
-            </a>
-          </div>
           <div className="lang" role="group" aria-label="Language">
             {(["en", "uz"] as Lang[]).map((l) => (
               <Link key={l} href={switchTo(l)} aria-pressed={l === lang} hrefLang={l} scroll={false}>
