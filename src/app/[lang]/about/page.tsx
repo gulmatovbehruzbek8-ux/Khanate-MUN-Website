@@ -58,23 +58,20 @@ export default async function About({ params }: { params: Promise<{ lang: string
           </div>
 
           <div className="about-brand" aria-label={`${d.a_school} × KhanateMUN`}>
-            <div className="about-brand-side">
+            <div className="about-brand-bg" aria-hidden="true">
               <div className="about-crest ps">
-                <img src="/khivaps-logo.jpg" alt={d.a_school} />
+                <img src="/khivaps-logo.jpg" alt="" />
               </div>
-              <b>{d.a_school}</b>
-              <span>{d.a_school_sub}</span>
-            </div>
-            <div className="about-brand-mid">
-              <span>{d.a_host}</span>
-              <b>×</b>
-            </div>
-            <div className="about-brand-side">
               <div className="about-crest mun">
-                <img src="/logo.jpg" alt="KhanateMUN" />
+                <img src="/logo.jpg" alt="" />
               </div>
-              <b>KhanateMUN</b>
-              <span>{d.a_mun_sub}</span>
+            </div>
+            <div className="about-brand-fg">
+              <span className="about-brand-eyebrow">{d.a_host}</span>
+              <h3>
+                {d.a_school} <span className="about-brand-x">×</span> KhanateMUN
+              </h3>
+              <p>{d.a_school_sub} · {d.a_mun_sub}</p>
             </div>
           </div>
         </div>

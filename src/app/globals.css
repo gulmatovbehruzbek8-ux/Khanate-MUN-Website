@@ -448,16 +448,17 @@ input:focus,select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3
 .about-tagline{font:700 13px var(--body)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)!important;margin:0 0 12px!important}
 .about-pillars{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .about-pillars span{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--ink)}
-.about-brand{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;padding:clamp(20px,3vw,30px);border-radius:18px;background:linear-gradient(145deg,#0A1428 0%,#102347 100%);border:1px solid rgba(0,180,198,.38);box-shadow:0 18px 44px rgba(10,20,40,.22);color:#fff;text-align:center}
-.about-brand-side{display:grid;justify-items:center;gap:8px}
-.about-brand-side b{font-family:var(--display);font-size:15px;line-height:1.25;color:#fff}
-.about-brand-side span{font-size:12px;color:#94A3B8}
-.about-crest{width:96px;height:96px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:2px solid rgba(0,180,198,.45);box-shadow:0 0 0 5px rgba(0,180,198,.08)}
-.about-crest.ps{background:#fff;padding:6px}
+.about-brand{position:relative;overflow:hidden;min-height:250px;display:grid;place-items:center;padding:clamp(28px,4vw,42px);border-radius:18px;background:linear-gradient(145deg,#0A1428 0%,#102347 100%);border:1px solid rgba(0,180,198,.38);box-shadow:0 18px 44px rgba(10,20,40,.22);color:#fff;text-align:center}
+.about-brand-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(14px,3vw,28px);pointer-events:none;opacity:.32}
+.about-brand-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,rgba(10,20,40,.58) 0%,rgba(10,20,40,.18) 100%)}
+.about-crest{width:clamp(120px,15vw,164px);height:clamp(120px,15vw,164px);border-radius:50%;overflow:hidden;display:grid;place-items:center;border:1px solid rgba(0,180,198,.35)}
+.about-crest.ps{background:rgba(255,255,255,.92);padding:8px}
 .about-crest img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
-.about-brand-mid{display:grid;justify-items:center;gap:4px}
-.about-brand-mid span{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#00B4C6}
-.about-brand-mid b{font-family:var(--display);font-size:22px;color:#E5A93C;line-height:1}
+.about-brand-fg{position:relative;z-index:1;display:grid;justify-items:center;gap:10px;max-width:34ch}
+.about-brand-eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#00B4C6}
+.about-brand-fg h3{font-family:var(--display);font-size:clamp(24px,2.8vw,32px);line-height:1.15;color:#fff;text-shadow:0 2px 14px rgba(10,20,40,.75)}
+.about-brand-x{color:#E5A93C;margin-inline:2px}
+.about-brand-fg p{margin:0;font-size:15px;line-height:1.5;color:#E2E8F0;text-shadow:0 1px 10px rgba(10,20,40,.75)}
 .about-journey{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 44px}
 .about-step{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:20px;transition:transform .2s,border-color .2s,box-shadow .2s}
 .about-step:hover{transform:translateY(-2px);border-color:#00B4C6;box-shadow:0 10px 26px rgba(0,180,198,.12)}
@@ -468,7 +469,7 @@ input:focus,select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3
 .about-photos img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block;transition:transform .2s,border-color .2s}
 .about-photos img:hover{transform:translateY(-2px);border-color:#00B4C6}
 @media(max-width:860px){.about-split{grid-template-columns:1fr}.about-journey,.about-photos{grid-template-columns:1fr}}
-@media(max-width:460px){.about-brand{grid-template-columns:1fr;gap:16px}.about-crest{width:84px;height:84px}}
+@media(max-width:460px){.about-crest{width:96px;height:96px}}
 .about .fact b{font-size:clamp(28px,3.6vw,38px)}
 .about .fact span{font-size:16px}
 .about .com p{font-size:17px;line-height:1.65}
