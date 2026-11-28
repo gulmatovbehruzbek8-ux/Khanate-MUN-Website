@@ -44,34 +44,26 @@ export default async function About({ params }: { params: Promise<{ lang: string
   return (
     <section className="inner about">
       <div className="wrap">
-        <div className="about-split">
-          <div className="head">
-            <div className="eyebrow">{d.n_about}</div>
+        <div className="about-banner">
+          <div className="about-brand-bg" aria-hidden="true">
+            <div className="about-crest ps">
+              <img src="/khivaps-logo.jpg" alt="" />
+            </div>
+            <div className="about-crest mun">
+              <img src="/logo.jpg" alt="" />
+            </div>
+          </div>
+          <div className="head about-banner-fg">
+            <div className="eyebrow">{d.n_about} · {d.a_host} {d.a_school}</div>
             <h2>{d.a_h}</h2>
             <p className="about-tagline">{d.a_tagline}</p>
             <p>{d.a_p}</p>
+            <p>{d.a_p_more}</p>
             <div className="about-pillars">
               <span>{d.a_tag1}</span>
               <span>{d.a_tag2}</span>
               <span>{d.a_tag3}</span>
-            </div>
-          </div>
-
-          <div className="about-brand" aria-label={`${d.a_school} × KhanateMUN`}>
-            <div className="about-brand-bg" aria-hidden="true">
-              <div className="about-crest ps">
-                <img src="/khivaps-logo.jpg" alt="" />
-              </div>
-              <div className="about-crest mun">
-                <img src="/logo.jpg" alt="" />
-              </div>
-            </div>
-            <div className="about-brand-fg">
-              <span className="about-brand-eyebrow">{d.a_host}</span>
-              <h3>
-                {d.a_school} <span className="about-brand-x">×</span> KhanateMUN
-              </h3>
-              <p>{d.a_school_sub} · {d.a_mun_sub}</p>
+              <span>{d.a_tag4}</span>
             </div>
           </div>
         </div>
