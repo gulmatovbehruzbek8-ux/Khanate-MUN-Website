@@ -440,22 +440,24 @@ input:focus,select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3
 .reg form label{font-size:14px}
 .reg form input,.reg form select{padding:14px 16px;font-size:17px}
 
-/* About page: full-width Midnight Navy banner with dual-crest background, journey & photo strip */
-.about-banner{position:relative;overflow:hidden;border-radius:20px;padding:clamp(28px,5vw,56px);margin-bottom:40px;background:linear-gradient(145deg,#0A1428 0%,#102347 100%);border:1px solid rgba(0,180,198,.38);box-shadow:0 20px 50px rgba(10,20,40,.24);color:#fff}
-.about-brand-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:24px clamp(16px,4vw,48px);pointer-events:none;opacity:.24}
-.about-brand-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,rgba(10,20,40,.72) 0%,rgba(10,20,40,.22) 100%)}
-.about-crest{width:clamp(150px,22vw,240px);height:clamp(150px,22vw,240px);border-radius:50%;overflow:hidden;display:grid;place-items:center;border:1px solid rgba(0,180,198,.35)}
-.about-crest.ps{background:rgba(255,255,255,.92);padding:10px}
+/* About page: full-bleed Midnight Navy hero with half-cropped left/right crests & KhivaPS building at bottom */
+.about-hero{position:relative;overflow:hidden;padding:clamp(44px,6vw,72px) 0 clamp(120px,15vw,210px);background:linear-gradient(180deg,#0A1428 0%,#0E1E3D 65%,#0A1428 100%);border-bottom:2px solid rgba(0,180,198,.35);color:#fff}
+.about-brand-bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+.about-crest{position:absolute;top:40%;width:clamp(220px,28vw,380px);height:clamp(220px,28vw,380px);border-radius:50%;overflow:hidden;display:grid;place-items:center;opacity:.2;border:1px solid rgba(0,180,198,.35)}
+.about-crest.ps{left:0;transform:translate(-48%,-50%);background:rgba(255,255,255,.94);padding:12px}
+.about-crest.mun{right:0;transform:translate(48%,-50%)}
 .about-crest img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.about-school-bg{position:absolute;left:0;right:0;bottom:0;height:clamp(150px,22vw,280px);pointer-events:none;z-index:0;overflow:hidden;-webkit-mask-image:linear-gradient(to top,#000 52%,transparent 100%);mask-image:linear-gradient(to top,#000 52%,transparent 100%)}
+.about-school-bg img{position:absolute;left:50%;bottom:-22%;transform:translateX(-50%);width:min(1280px,108%);height:auto;display:block;opacity:.38;mix-blend-mode:lighten}
 .about-banner-fg{position:relative;z-index:1;margin-bottom:0;max-width:74ch}
 .about-banner-fg .eyebrow{color:#00B4C6}
-.about .head h2{font-size:clamp(32px,4.8vw,48px);color:#fff;text-shadow:0 2px 14px rgba(10,20,40,.65)}
-.about .head h2::after{background:linear-gradient(90deg,#00B4C6,#E5A93C)}
-.about .head p{font-size:clamp(16px,1.85vw,19px);line-height:1.72;max-width:66ch;color:#E2E8F0}
-.about .head p+p{margin-top:12px}
+.about-hero .head h2{font-size:clamp(34px,5vw,52px);color:#fff;text-shadow:0 2px 16px rgba(10,20,40,.8)}
+.about-hero .head h2::after{background:linear-gradient(90deg,#00B4C6,#E5A93C)}
+.about-hero .head p{font-size:clamp(16px,1.85vw,19px);line-height:1.72;max-width:66ch;color:#E2E8F0;text-shadow:0 1px 10px rgba(10,20,40,.75)}
+.about-hero .head p+p{margin-top:12px}
 .about-tagline{font:700 13px var(--body)!important;letter-spacing:.08em;text-transform:uppercase;color:#E5A93C!important;margin:0 0 14px!important}
 .about-pillars{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.about-pillars span{font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;background:rgba(0,180,198,.14);border:1px solid rgba(0,180,198,.38);color:#fff}
+.about-pillars span{font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;background:rgba(10,20,40,.65);border:1px solid rgba(0,180,198,.42);color:#fff;backdrop-filter:blur(4px)}
 .about-journey{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 44px}
 .about-step{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:20px;transition:transform .2s,border-color .2s,box-shadow .2s}
 .about-step:hover{transform:translateY(-2px);border-color:#00B4C6;box-shadow:0 10px 26px rgba(0,180,198,.12)}

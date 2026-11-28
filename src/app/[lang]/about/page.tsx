@@ -42,17 +42,20 @@ export default async function About({ params }: { params: Promise<{ lang: string
     committeeCount: last ? last.committees.length : site.lastSeason.committeeCount,
   };
   return (
-    <section className="inner about">
-      <div className="wrap">
-        <div className="about-banner">
-          <div className="about-brand-bg" aria-hidden="true">
-            <div className="about-crest ps">
-              <img src="/khivaps-logo.jpg" alt="" />
-            </div>
-            <div className="about-crest mun">
-              <img src="/logo.jpg" alt="" />
-            </div>
+    <>
+      <section className="about-hero">
+        <div className="about-brand-bg" aria-hidden="true">
+          <div className="about-crest ps">
+            <img src="/khivaps-logo.jpg" alt="" />
           </div>
+          <div className="about-crest mun">
+            <img src="/logo.jpg" alt="" />
+          </div>
+        </div>
+        <div className="about-school-bg" aria-hidden="true">
+          <img src="/khivaps-building.jpg" alt="" />
+        </div>
+        <div className="wrap">
           <div className="head about-banner-fg">
             <div className="eyebrow">{d.n_about} · {d.a_host} {d.a_school}</div>
             <h2>{d.a_h}</h2>
@@ -67,8 +70,11 @@ export default async function About({ params }: { params: Promise<{ lang: string
             </div>
           </div>
         </div>
+      </section>
 
-        <div className="about-journey">
+      <section className="inner about">
+        <div className="wrap">
+          <div className="about-journey">
           <div className="about-step">
             <small>{d.a_m1_k}</small>
             <h3>{d.a_m1_t}</h3>
@@ -124,7 +130,8 @@ export default async function About({ params }: { params: Promise<{ lang: string
             </Link>
           ))}
         </div>
-      </div>
-    </section>
+        </div>
+      </section>
+    </>
   );
 }
