@@ -21,6 +21,8 @@ export const site = {
 
   social: {
     telegram: "https://t.me/KhanateMUN_Official",
+    telegramMedia: "",
+    telegramCommunity: "",
     instagram: "https://instagram.com/khanatemun_official",
   },
 
