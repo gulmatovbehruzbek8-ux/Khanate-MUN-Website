@@ -9,7 +9,6 @@ const pages = [
   { slug: "", key: "n_home" },
   { slug: "about", key: "n_about" },
   { slug: "seasons", key: "n_seasons" },
-  { slug: "committees", key: "n_com" },
   { slug: "team", key: "n_team" },
   { slug: "contact", key: "n_contact" },
   { slug: "register", key: "n_reg", mobileOnly: true },
@@ -49,7 +48,7 @@ export default function Nav({ lang, dict }: { lang: Lang; dict: Dict }) {
     <nav>
       <div className="wrap">
         <Link className="brand" href={`/${lang}`}>
-          <img alt="" src="/logo.jpg" width={38} height={38} />
+          <img alt="" src="/logo.jpg" width={44} height={44} />
           <span>KhanateMUN</span>
         </Link>
         <div className={`links${open ? " open" : ""}`} id="lk">

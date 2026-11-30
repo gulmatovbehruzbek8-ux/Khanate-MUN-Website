@@ -68,6 +68,29 @@ export default async function Seasons({ params }: { params: Promise<{ lang: stri
             </Link>
           ))}
         </div>
+
+        <div className="head" style={{ margin: "64px 0 24px" }}>
+          <div className="eyebrow">{d.n_com}</div>
+          <h2>{d.c_h}</h2>
+          <p>{d.c_p}</p>
+        </div>
+        {seasons.map((s, i) => (
+          <div key={`com-${s.slug}`} className={s.upcoming ? "next-section" : undefined}>
+            <div className="season-bar" style={i === 0 || s.upcoming ? { marginTop: 0 } : undefined}>
+              <div className="subhead">{s.upcoming && <span className="next-tag" style={{ marginRight: 10 }}>{d.soon_l}</span>}{s.title[lang]} · {s.date[lang]}</div>
+              <Link className="btn season-btn" href={`/${lang}/seasons/${s.slug}`}>{d.open_season}</Link>
+            </div>
+            <div className="committees">
+              {s.committees.map((c) => (
+                <Link className="com" key={c.slug} href={`/${lang}/committees/${c.slug}`}>
+                  <small>{c.body[lang]}</small>
+                  <h3>{c.agenda[lang]}</h3>
+                  <span className="more">{d.view_details}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );
