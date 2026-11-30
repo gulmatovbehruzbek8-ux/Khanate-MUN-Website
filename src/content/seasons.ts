@@ -236,6 +236,13 @@ export const defaultSeasons: Season[] = [
       { en: "Evening tour of Itchan Kala, 7–9 PM", uz: "Ichan Qal'a bo'ylab kechki ekskursiya, 19:00–21:00" },
       { en: "Held in partnership with UZBMUN", uz: "UZBMUN hamkorligida o'tkazildi" },
     ],
+    images: [
+      { url: "/seasons/season-1/opening-lobby.jpg", caption: { en: "Season 1 · Delegates arriving at Khiva Presidential School", uz: "1-mavsum · Xiva Prezident maktabida delegatlar" } },
+      { url: "/seasons/season-1/committee-room.jpg", caption: { en: "Season 1 · Committee session in progress", uz: "1-mavsum · Qo'mita sessiyasi" } },
+      { url: "/seasons/season-1/conference-table.jpg", caption: { en: "Season 1 · Round-table diplomacy", uz: "1-mavsum · Davra suhbati diplomatiyasi" } },
+      { url: "/seasons/season-1/table-placards.jpg", caption: { en: "Season 1 · Country placards & notebooks", uz: "1-mavsum · Davlatlar yorliqlari va bloknotlar" } },
+      { url: "/seasons/season-1/delegate-speech.jpg", caption: { en: "Season 1 · Delegate preparing remarks", uz: "1-mavsum · Delegat chiqishga tayyorgarlikda" } },
+    ],
     committees: [
       {
         slug: "s1-ga",

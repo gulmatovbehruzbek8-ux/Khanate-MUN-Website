@@ -176,7 +176,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <div className="tiles">
             {tiles.map((t) => (
               <Link key={t.href} className="tile" href={`/${lang}/${t.href}`}>
-                <span style={{ display: "inline-flex", color: "var(--accent)", marginBottom: 10 }}>{t.icon}</span>
+                <span className="tile-icon">{t.icon}</span>
                 <b>{t.t}</b>
                 <span>{t.s}</span>
               </Link>
@@ -188,7 +188,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         <section className="moments">
           <div className="wrap">
             <div className="head" style={{ marginBottom: 22 }}>
-              <div className="eyebrow">{d.moments_h} {withPhotos.title[lang]}</div>
+              <div className="eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                </svg>
+                {d.moments_h} {withPhotos.title[lang]}
+              </div>
             </div>
             <Gallery
               items={withPhotos.images!.slice(0, 6).map((im) => ({ url: im.url, caption: im.caption?.[lang] }))}
@@ -200,7 +207,12 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       <section className="qa">
         <div className="wrap">
           <div>
-            <h2>{d.qa_h}</h2>
+            <h2 style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+              </svg>
+              {d.qa_h}
+            </h2>
             <p>{d.qa_p}</p>
           </div>
           <Link className="btn" href={`/${lang}/faq`}>{d.qa_cta}</Link>

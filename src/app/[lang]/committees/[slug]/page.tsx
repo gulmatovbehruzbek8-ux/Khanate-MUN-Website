@@ -37,6 +37,58 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   };
 }
 
+const iconWrap = { display: "inline-flex", alignItems: "center", gap: 6 } as const;
+const iconColor = { display: "inline-flex", color: "var(--accent)", flexShrink: 0 } as const;
+
+const InfoIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 16v-4" />
+    <path d="M12 8h.01" />
+  </svg>
+);
+
+const UsersIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  </svg>
+);
+
+const CalendarIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+    <line x1="16" x2="16" y1="2" y2="6" />
+    <line x1="8" x2="8" y1="2" y2="6" />
+    <line x1="3" x2="21" y1="10" y2="10" />
+  </svg>
+);
+
+const PinIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+    <circle cx="12" cy="10" r="3" />
+  </svg>
+);
+
+const GlobeIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M2 12h20" />
+    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+  </svg>
+);
+
+const LayersIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polygon points="12 2 2 7 12 12 22 7 12 2" />
+    <polyline points="2 17 12 22 22 17" />
+    <polyline points="2 12 12 17 22 12" />
+  </svg>
+);
+
 export default async function CommitteePage({ params }: P) {
   const lang = await getLang(params);
   const found = await findCommittee((await params).slug);
@@ -57,11 +109,11 @@ export default async function CommitteePage({ params }: P) {
         <div className="detail">
           <div>
             <section>
-              <h3>{d.about_body}</h3>
+              <h3 style={iconWrap}><span style={iconColor}><InfoIcon /></span>{d.about_body}</h3>
               <p style={{ color: "var(--mute)", margin: 0 }}>{c.about[lang]}</p>
             </section>
             <section>
-              <h3>{d.chairs_l}</h3>
+              <h3 style={iconWrap}><span style={iconColor}><UsersIcon /></span>{d.chairs_l}</h3>
               {c.chairs ? (
                 <dl className="meta">
                   {c.chairs.map((ch) => (
@@ -80,10 +132,10 @@ export default async function CommitteePage({ params }: P) {
           <div>
             <section>
               <dl className="meta">
-                <div><dt>{d.season_of}</dt><dd><Link href={`/${lang}/seasons/${season.slug}`}>{season.title[lang]}</Link></dd></div>
-                <div><dt>{d.date_l}</dt><dd>{season.date[lang]}</dd></div>
-                <div><dt>{d.venue_l}</dt><dd>{season.venue[lang]}</dd></div>
-                {c.language && <div><dt>{d.lang_l}</dt><dd>{c.language[lang]}</dd></div>}
+                <div><dt style={iconWrap}><span style={iconColor}><LayersIcon /></span>{d.season_of}</dt><dd><Link href={`/${lang}/seasons/${season.slug}`}>{season.title[lang]}</Link></dd></div>
+                <div><dt style={iconWrap}><span style={iconColor}><CalendarIcon /></span>{d.date_l}</dt><dd>{season.date[lang]}</dd></div>
+                <div><dt style={iconWrap}><span style={iconColor}><PinIcon /></span>{d.venue_l}</dt><dd>{season.venue[lang]}</dd></div>
+                {c.language && <div><dt style={iconWrap}><span style={iconColor}><GlobeIcon /></span>{d.lang_l}</dt><dd>{c.language[lang]}</dd></div>}
               </dl>
             </section>
           </div>
