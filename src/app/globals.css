@@ -489,6 +489,23 @@ input:focus,select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3
 .about-photos img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block;transition:transform .2s,border-color .2s}
 .about-photos img:hover{transform:translateY(-2px);border-color:#00B4C6}
 @media(max-width:860px){.about-split{grid-template-columns:1fr}.about-journey,.about-photos{grid-template-columns:1fr}}
+/* subtle visual polish & animations */
+@keyframes heroIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes crestFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero .eyebrow{animation:heroIn .6s var(--ease) both}
+.hero h1{animation:heroIn .65s var(--ease) .07s both}
+.hero .lead{animation:heroIn .65s var(--ease) .14s both}
+.hero .cta{animation:heroIn .65s var(--ease) .21s both}
+.hero-social{animation:heroIn .65s var(--ease) .28s both}
+.hero .crest{animation:crestFloat 7s ease-in-out infinite}
+.cdband{border-top:2px solid rgba(0,180,198,.4);border-bottom:1px solid rgba(229,169,60,.22)}
+footer{border-top:2px solid rgba(0,180,198,.35)}
+.btn:active{transform:scale(.98)}
+.com .more{transition:transform .22s var(--ease),color .22s var(--ease)}
+.com:hover .more{transform:translateX(4px)}
+@media (prefers-reduced-motion:reduce){
+  .hero .eyebrow,.hero h1,.hero .lead,.hero .cta,.hero-social,.hero .crest{animation:none!important}
+}
 @media(max-width:460px){.about-crest{width:96px;height:96px}}
 .about .fact b{font-size:clamp(28px,3.6vw,38px)}
 .about .fact span{font-size:16px}

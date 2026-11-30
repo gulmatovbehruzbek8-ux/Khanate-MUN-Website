@@ -119,6 +119,7 @@ export const defaultSeasons: Season[] = [
       },
     ],
     images: [
+      { url: "/seasons/season-3/img_5021.jpg", caption: { en: "Season 3 · Group photo", uz: "3-mavsum · Umumiy surat" } },
       { url: "/seasons/season-3/mg_4303.jpg", caption: { en: "Season 3 · Khiva Presidential School", uz: "3-mavsum · Xiva Prezident maktabi" } },
       { url: "/seasons/season-3/mg_4308.jpg", caption: { en: "Season 3 · Opening & delegates", uz: "3-mavsum · Ochilish va delegatlar" } },
       { url: "/seasons/season-3/mg_4349.jpg", caption: { en: "Season 3 · Committee floor", uz: "3-mavsum · Qo'mita majlisi" } },
@@ -139,7 +140,6 @@ export const defaultSeasons: Season[] = [
       { url: "/seasons/season-3/img_4643.jpg", caption: { en: "Season 3 · Delegate podium", uz: "3-mavsum · Minbardagi chiqish" } },
       { url: "/seasons/season-3/img_4916.jpg", caption: { en: "Season 3 · Awards & recognition", uz: "3-mavsum · Taqdirlash marosimi" } },
       { url: "/seasons/season-3/img_4920.jpg", caption: { en: "Season 3 · Best delegates", uz: "3-mavsum · Eng yaxshi delegatlar" } },
-      { url: "/seasons/season-3/img_5021.jpg", caption: { en: "Season 3 · Group photo", uz: "3-mavsum · Umumiy surat" } },
     ],
     upcoming: false,
   },
@@ -174,7 +174,6 @@ export const defaultSeasons: Season[] = [
     images: [
       { url: "/seasons/season-2/group.jpg", caption: { en: "Delegates and chairs with their certificates", uz: "Delegatlar va raislar sertifikatlari bilan" } },
       { url: "/seasons/season-2/awards.jpg", caption: { en: "Award ceremony", uz: "Taqdirlash marosimi" } },
-      { url: "/seasons/season-2/discussion.jpg", caption: { en: "Delegates at work during a session", uz: "Sessiya davomida delegatlar ishda" } },
       { url: "/seasons/season-2/committee.jpg", caption: { en: "In the committee room", uz: "Qo'mita xonasida" } },
       { url: "/seasons/season-2/team.jpg", caption: { en: "Season 2 behind the scenes", uz: "2-mavsum sahna ortida" } },
     ],

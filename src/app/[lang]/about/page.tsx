@@ -99,9 +99,9 @@ export default async function About({ params }: { params: Promise<{ lang: string
         </div>
 
         <div className="about-photos">
-          <img src="/seasons/season-2/group.jpg" alt="KhanateMUN delegates" loading="lazy" />
-          <img src="/seasons/season-2/discussion.jpg" alt="Committee debate session" loading="lazy" />
-          <img src="/seasons/season-2/awards.jpg" alt="KhanateMUN awards ceremony" loading="lazy" />
+          <img src="/seasons/season-3/img_5021.jpg" alt="KhanateMUN Season 3 group photo" loading="lazy" />
+          <img src="/seasons/season-3/mg_4401.jpg" alt="Delegate speech at KhanateMUN Season 3" loading="lazy" />
+          <img src="/seasons/season-3/img_4916.jpg" alt="KhanateMUN Season 3 awards ceremony" loading="lazy" />
         </div>
         <div className="head" style={{ margin: "56px 0 24px" }}>
           <h2 style={{ fontSize: "clamp(22px,3vw,30px)" }}>{d.seasons_h}</h2>
